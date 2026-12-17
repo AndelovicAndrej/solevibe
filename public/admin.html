@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panou de administrare | SoleVibe</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --bg: #f4f5ef;
+            --surface: #ffffff;
+            --ink: #17231c;
+            --muted: #6b756d;
+            --line: #dfe5d8;
+            --lime: #c8ef6a;
+            --olive: #6f9a2e;
+            --sage: #e7ece3;
+            --radius: 8px;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--ink);
+        }
+
+        .admin-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 32px 20px 60px;
+        }
+
+        .admin-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .eyebrow {
+            display: block;
+            color: var(--olive);
+            font-size: .78rem;
+            font-weight: 700;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .admin-head h2 {
+            margin: 0 0 6px;
+            font-size: 2.4rem;
+            line-height: 1.05;
+            letter-spacing: -0.04em;
+        }
+
+        .admin-head p { margin: 0; color: var(--muted); }
+
+        header h1 span { color: var(--olive); }
+
+        .refresh-btn,
+        .status-controls button {
+            background: var(--lime);
+            color: var(--ink);
+            border: 1px solid var(--olive);
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .refresh-btn:hover,
+        .status-controls button:hover { background: #bde24f; }
+
+        .refresh-btn:focus-visible,
+        .status-controls button:focus-visible,
+        .status-controls select:focus-visible,
+        .toolbar input:focus-visible,
+        .chip:focus-visible {
+            outline: 3px solid var(--olive);
+            outline-offset: 2px;
+        }
+
+        /* Statistici */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .stat {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+        }
+
+        .stat span { display: block; color: var(--muted); font-size: .9rem; }
+        .stat strong { display: block; font-size: 1.7rem; margin-top: 4px; }
+        .stat.highlight { background: var(--ink); border-color: var(--ink); color: var(--lime); }
+        .stat.highlight span { color: rgba(255,255,255,.7); }
+        .stat strong { letter-spacing: -0.03em; }
+
+        /* Filtre */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .toolbar input {
+            flex: 1 1 260px;
+            padding: 11px 14px;
+            border-radius: 6px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--ink);
+            font: inherit;
+        }
+
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+        .chip {
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--ink);
+            padding: 8px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            font: inherit;
+            font-size: .9rem;
+        }
+
+        .chip[aria-pressed="true"] {
+            background: var(--lime);
+            border-color: var(--olive);
+            color: var(--ink);
+            font-weight: 700;
+        }
+
+        .admin-message {
+            color: var(--muted);
+            margin: 14px 2px;
+        }
+
+        /* Comenzi */
+        .admin-order {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 22px;
+            margin: 16px 0;
+        }
+
+        .order-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .order-top strong { font-size: 1.2rem; letter-spacing: -0.02em; }
+        .order-top p { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: .85rem;
+            font-weight: 600;
+            background: var(--lime); color: #2c4311;
+        }
+
+        .badge.confirmata { background: #fff1d6; color: #8a5a00; }
+        .badge.expediata  { background: #e0f2fe; color: #0a5c8a; }
+        .badge.livrata    { background: #dcf6e6; color: #1a6b3a; }
+        .badge.anulata    { background: #fde4e4; color: #a32121; }
+
+        .order-body {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 28px;
+            margin: 18px 0;
+        }
+
+        .customer dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; }
+        .customer dt { color: var(--muted); }
+        .customer dd { margin: 0; word-break: break-word; }
+
+        .admin-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 9px 0;
+            border-bottom: 1px dashed var(--line);
+        }
+
+        .admin-item:last-child { border-bottom: 0; }
+
+        .admin-total {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            font-size: 1.1rem;
+            padding-top: 12px;
+            border-top: 2px solid var(--ink);
+            margin-top: 6px;
+        }
+
+        .status-controls {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line);
+        }
+
+        .status-controls select {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--ink);
+            font: inherit;
+        }
+
+        .status-controls button:disabled { opacity: .6; cursor: wait; }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--ink);
+            color: var(--lime);
+            padding: 12px 20px;
+            border-radius: 6px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .25s, transform .25s;
+            z-index: 10;
+        }
+
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .toast.error { background: #b42318; color: #fff; }
+
+        @media (max-width: 720px) {
+            .order-body { grid-template-columns: 1fr; gap: 18px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .toast { transition: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>SOLE<span>VIBE</span>.</h1>
+        <nav>
+            <a href="index.html">Magazin</a>
+            <a href="products.html">Produse</a>
+            <a href="admin.html">Administrare comenzi</a>
+            <a href="moderation.html">Recenzii</a>
+            <a href="orders.html">Comenzile mele</a>
+        </nav>
+    </header>
+
+    <main class="admin-container">
+        <div class="admin-head">
+            <div>
+                <span class="eyebrow">Administrare comenzi</span>
+                <h2>Panou de administrare</h2>
+                <p>Gestionarea comenzilor clienților.</p>
+            </div>
+            <button type="button" class="refresh-btn" id="refresh">Reîncarcă comenzile</button>
+        </div>
+
+        <div class="stats" id="stats" hidden></div>
+
+        <div class="toolbar" id="toolbar" hidden>
+            <input type="search" id="search" placeholder="Caută după număr, client sau email" aria-label="Caută comenzi">
+            <div class="chips" id="chips"></div>
+        </div>
+
+        <div id="message" class="admin-message" role="status">
+            Se încarcă comenzile...
+        </div>
+
+        <div id="orders-list"></div>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        const allowedStatuses = ["Nouă", "Confirmată", "Expediată", "Livrată", "Anulată"];
+
+        let allOrders = [];
+        let activeFilter = "Toate";
+        let searchTerm = "";
+        let toastTimer;
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            })[character]);
+        }
+
+        function statusClass(status) {
+            return String(status || "")
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toLowerCase()
+                .replace(/[^a-z]/g, "");
+        }
+
+        function formatMoney(value) {
+            return Number(value || 0).toFixed(2) + " RON";
+        }
+
+        function showToast(text, isError = false) {
+            const toast = document.getElementById("toast");
+            toast.textContent = text;
+            toast.classList.toggle("error", isError);
+            toast.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove("show"), 3000);
+        }
+
+        function renderStats() {
+            const stats = document.getElementById("stats");
+            const active = allOrders.filter(o => o.status !== "Anulată");
+            const revenue = active.reduce((sum, o) => sum + Number(o.total || 0), 0);
+            const countOf = s => allOrders.filter(o => o.status === s).length;
+
+            stats.innerHTML = `
+                <div class="stat highlight"><span>Venit (fără anulate)</span><strong>${formatMoney(revenue)}</strong></div>
+                <div class="stat"><span>Total comenzi</span><strong>${allOrders.length}</strong></div>
+                <div class="stat"><span>Comenzi noi</span><strong>${countOf("Nouă")}</strong></div>
+                <div class="stat"><span>În livrare</span><strong>${countOf("Expediată")}</strong></div>
+            `;
+            stats.hidden = false;
+        }
+
+        function renderChips() {
+            const chips = document.getElementById("chips");
+            chips.innerHTML = ["Toate", ...allowedStatuses].map(status => {
+                const count = status === "Toate"
+                    ? allOrders.length
+                    : allOrders.filter(o => o.status === status).length;
+                return `<button type="button" class="chip" data-filter="${escapeHTML(status)}"
+                            aria-pressed="${status === activeFilter}">
+                            ${escapeHTML(status)} (${count})
+                        </button>`;
+            }).join("");
+            document.getElementById("toolbar").hidden = false;
+        }
+
+        function renderOrders() {
+            const message = document.getElementById("message");
+            const container = document.getElementById("orders-list");
+
+            const term = searchTerm.trim().toLowerCase();
+            const visible = allOrders.filter(order => {
+                if (activeFilter !== "Toate" && order.status !== activeFilter) return false;
+                if (!term) return true;
+                return [order.order_number, order.customer_name, order.email]
+                    .some(v => String(v ?? "").toLowerCase().includes(term));
+            });
+
+            message.textContent = `Se afișează ${visible.length} din ${allOrders.length} comenzi.`;
+
+            if (visible.length === 0) {
+                container.innerHTML = "";
+                message.textContent = allOrders.length === 0
+                    ? "Nu există comenzi."
+                    : "Nicio comandă nu corespunde filtrelor selectate.";
+                return;
+            }
+
+            container.innerHTML = visible.map(order => {
+                const id = Number(order.id);
+
+                const items = (order.items || []).map(item => `
+                    <div class="admin-item">
+                        <span>${escapeHTML(item.product_name)} × ${Number(item.quantity)}</span>
+                        <span>${formatMoney(Number(item.unit_price) * Number(item.quantity))}</span>
+                    </div>
+                `).join("");
+
+                const options = allowedStatuses.map(status => `
+                    <option value="${status}" ${order.status === status ? "selected" : ""}>${status}</option>
+                `).join("");
+
+                return `
+                    <section class="admin-order">
+                        <div class="order-top">
+                            <div>
+                                <strong>Comanda ${escapeHTML(order.order_number)}</strong>
+                                <p>${escapeHTML(order.created_at || "")}</p>
+                            </div>
+                            <span class="badge ${statusClass(order.status)}">${escapeHTML(order.status)}</span>
+                        </div>
+
+                        <div class="order-body">
+                            <div class="customer">
+                                <dl>
+                                    <dt>Client</dt><dd>${escapeHTML(order.customer_name)}</dd>
+                                    <dt>Email</dt><dd>${escapeHTML(order.email)}</dd>
+                                    <dt>Telefon</dt><dd>${escapeHTML(order.phone)}</dd>
+                                    <dt>Adresă</dt><dd>${escapeHTML(order.address)}</dd>
+                                </dl>
+                            </div>
+
+                            <div>
+                                <div class="admin-items">${items}</div>
+                                <div class="admin-total">
+                                    <span>Total</span>
+                                    <span>${formatMoney(order.total)}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="status-controls">
+                            <label for="status-${id}">Schimbă statusul:</label>
+                            <select id="status-${id}">${options}</select>
+                            <button type="button" data-update="${id}">Actualizează</button>
+                        </div>
+                    </section>
+                `;
+            }).join("");
+        }
+
+        async function loadOrders() {
+            const message = document.getElementById("message");
+            const container = document.getElementById("orders-list");
+            message.textContent = "Se încarcă comenzile...";
+
+            try {
+                const response = await fetch("/api/admin/orders");
+
+                if (response.status === 401 || response.status === 403) {
+                    message.textContent =
+                        "Acces interzis. Trebuie să te autentifici cu un cont de administrator.";
+                    container.innerHTML = "";
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error("Nu s-au putut încărca comenzile.");
+                }
+
+                allOrders = await response.json();
+                renderStats();
+                renderChips();
+                renderOrders();
+
+            } catch (error) {
+                console.error(error);
+                message.textContent = "A apărut o eroare la încărcarea comenzilor.";
+            }
+        }
+
+        async function updateStatus(orderId, button) {
+            const select = document.getElementById(`status-${orderId}`);
+            const status = select.value;
+
+            button.disabled = true;
+
+            try {
+                const response = await fetch(`/api/admin/orders/${orderId}/status`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ status })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    showToast(result.error || "Statusul nu a putut fi actualizat.", true);
+                    button.disabled = false;
+                    return;
+                }
+
+                showToast("Statusul comenzii a fost actualizat.");
+                await loadOrders();
+
+            } catch (error) {
+                console.error(error);
+                showToast("A apărut o eroare. Încearcă din nou.", true);
+                button.disabled = false;
+            }
+        }
+
+        document.getElementById("refresh").addEventListener("click", loadOrders);
+
+        document.getElementById("search").addEventListener("input", event => {
+            searchTerm = event.target.value;
+            renderOrders();
+        });
+
+        document.getElementById("chips").addEventListener("click", event => {
+            const chip = event.target.closest("[data-filter]");
+            if (!chip) return;
+            activeFilter = chip.dataset.filter;
+            renderChips();
+            renderOrders();
+        });
+
+        document.getElementById("orders-list").addEventListener("click", event => {
+            const button = event.target.closest("[data-update]");
+            if (button) updateStatus(Number(button.dataset.update), button);
+        });
+
+        loadOrders();
+    </script>
+
+</body>
+</html>

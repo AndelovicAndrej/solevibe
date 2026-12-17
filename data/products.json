@@ -1,0 +1,122 @@
+[
+  {
+    "name": "Street Runner",
+    "category": "Stil de viață",
+    "description": "Adidași potriviți pentru fiecare zi.",
+    "image": "/images/street-runner.png",
+    "price": 399.99,
+    "stock": 12
+  },
+  {
+    "name": "Urban Classic",
+    "category": "Stil de viață",
+    "description": "Stil urban clasic, ușor de asortat.",
+    "image": "/images/urban-classic.png",
+    "price": 329.99,
+    "stock": 8
+  },
+  {
+    "name": "Cloud Walk",
+    "category": "Stil de viață",
+    "description": "Adidași ușori și foarte confortabili.",
+    "image": "/images/cloud-walk.png",
+    "price": 459.99,
+    "stock": 7
+  },
+  {
+    "name": "Retro Court",
+    "category": "Stil de viață",
+    "description": "Design retro cu aer de teren de baschet.",
+    "image": "/images/retro-court.png",
+    "price": 379.99,
+    "stock": 10
+  },
+  {
+    "name": "Daily Flex",
+    "category": "Stil de viață",
+    "description": "Confort pentru purtare zilnică.",
+    "image": "/images/daily-flex.png",
+    "price": 349.99,
+    "stock": 8
+  },
+  {
+    "name": "Sprint Pro",
+    "category": "Alergare",
+    "description": "Pantofi de alergare pentru viteză.",
+    "image": "/images/sprint-pro.png",
+    "price": 599.99,
+    "stock": 6
+  },
+  {
+    "name": "Road Pace",
+    "category": "Alergare",
+    "description": "Confort pe distanțe lungi.",
+    "image": "/images/road-pace.png",
+    "price": 549.99,
+    "stock": 5
+  },
+  {
+    "name": "Air Motion",
+    "category": "Alergare",
+    "description": "Pantofi ușori pentru antrenament.",
+    "image": "/images/air-motion.png",
+    "price": 629.99,
+    "stock": 4
+  },
+  {
+    "name": "Trail Grip",
+    "category": "Alergare",
+    "description": "Aderență bună pe teren accidentat.",
+    "image": "/images/trail-grip.png",
+    "price": 679.99,
+    "stock": 3
+  },
+  {
+    "name": "Run Start",
+    "category": "Alergare",
+    "description": "Modelul ideal pentru începători.",
+    "image": "/images/run-start.png",
+    "price": 429.99,
+    "stock": 10
+  },
+  {
+    "name": "Court Master",
+    "category": "Baschet",
+    "description": "Încălțăminte de baschet pentru control pe teren.",
+    "image": "/images/court-master.png",
+    "price": 749.99,
+    "stock": 5
+  },
+  {
+    "name": "Hoop Rise",
+    "category": "Baschet",
+    "description": "Stabilitate sigură pe teren.",
+    "image": "/images/hoop-rise.png",
+    "price": 699.99,
+    "stock": 4
+  },
+  {
+    "name": "Fast Break",
+    "category": "Baschet",
+    "description": "Confort și stabilitate în joc.",
+    "image": "/images/fast-break.png",
+    "price": 719.99,
+    "stock": 4
+  },
+  {
+    "name": "Jump Force",
+    "category": "Baschet",
+    "description": "Amortizare pentru sărituri și antrenament.",
+    "image": "/images/jump-force.png",
+    "price": 789.99,
+    "stock": 2
+  },
+  {
+    "name": "Next Level",
+    "category": "Baschet",
+    "description": "Design sportiv modern.",
+    "image": "/images/next-level.png",
+    "price": 829.99,
+    "stock": 8
+  }
+]

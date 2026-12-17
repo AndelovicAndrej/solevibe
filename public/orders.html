@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comenzile mele | SoleVibe</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --bg: #f4f5ef;
+            --surface: #ffffff;
+            --ink: #17231c;
+            --muted: #6b756d;
+            --line: #dfe5d8;
+            --lime: #c8ef6a;
+            --olive: #6f9a2e;
+            --sage: #e7ece3;
+            --radius: 8px;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--ink);
+        }
+
+        header h1 span { color: var(--olive); }
+
+        .orders-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 32px 20px 60px;
+        }
+
+        .orders-head {
+            margin-bottom: 24px;
+        }
+
+        .eyebrow {
+            display: block;
+            color: var(--olive);
+            font-size: .78rem;
+            font-weight: 700;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .orders-head h2 {
+            margin: 0 0 6px;
+            font-size: 2.4rem;
+            line-height: 1.05;
+            letter-spacing: -0.04em;
+        }
+
+        .orders-head p { margin: 0; color: var(--muted); }
+
+        .order-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 22px;
+            margin: 16px 0;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .order-header strong { font-size: 1.2rem; letter-spacing: -0.02em; }
+        .order-header p { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: .85rem;
+            font-weight: 600;
+            background: var(--lime);
+            color: #2c4311;
+        }
+
+        .badge.confirmata { background: #fff1d6; color: #8a5a00; }
+        .badge.expediata  { background: #e0f2fe; color: #0a5c8a; }
+        .badge.livrata    { background: #dcf6e6; color: #1a6b3a; }
+        .badge.anulata    { background: #fde4e4; color: #a32121; }
+
+        .order-items { margin-top: 8px; }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 10px 0;
+            border-bottom: 1px dashed var(--line);
+        }
+
+        .order-item:last-child { border-bottom: 0; }
+
+        .order-total {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            font-size: 1.1rem;
+            padding-top: 12px;
+            border-top: 2px solid var(--ink);
+            margin-top: 6px;
+        }
+
+        .message {
+            padding: 28px 22px;
+            border-radius: var(--radius);
+            background: var(--sage);
+            text-align: center;
+        }
+
+        .message p { margin: 0 0 14px; }
+
+        .btn {
+            display: inline-block;
+            background: var(--lime);
+            color: var(--ink);
+            border: 1px solid var(--olive);
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            font: inherit;
+            font-weight: 700;
+        }
+
+        .btn:hover { background: #bde24f; }
+
+        .btn:focus-visible,
+        .back-link:focus-visible {
+            outline: 3px solid var(--olive);
+            outline-offset: 2px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        @media (max-width: 560px) {
+            .orders-head h2 { font-size: 1.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>SOLE<span>VIBE</span>.</h1>
+        <nav>
+            <a href="index.html">Magazin</a>
+            <a href="orders.html">Comenzile mele</a>
+        </nav>
+    </header>
+
+    <main class="orders-container">
+        <div class="orders-head">
+            <span class="eyebrow">Contul meu</span>
+            <h2>Comenzile mele</h2>
+            <p>Aici poți vedea istoricul comenzilor tale.</p>
+        </div>
+
+        <div id="orders-list" role="status">
+            Se încarcă comenzile...
+        </div>
+
+        <a class="back-link" href="index.html">← Înapoi la magazin</a>
+    </main>
+
+    <script>
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            })[character]);
+        }
+
+        function statusClass(status) {
+            return String(status || "")
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toLowerCase()
+                .replace(/[^a-z]/g, "");
+        }
+
+        function formatMoney(value) {
+            return Number(value || 0).toFixed(2) + " RON";
+        }
+
+        async function loadOrders() {
+            const container = document.getElementById("orders-list");
+
+            try {
+                const response = await fetch("/api/orders/my");
+
+                if (response.status === 401) {
+                    container.innerHTML = `
+                        <div class="message">
+                            <p>Trebuie să te autentifici pentru a vedea comenzile.</p>
+                            <a class="btn" href="index.html">Mergi la autentificare</a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error("Eroare la încărcarea comenzilor.");
+                }
+
+                const orders = await response.json();
+
+                if (orders.length === 0) {
+                    container.innerHTML = `
+                        <div class="message">
+                            <p>Nu ai plasat încă nicio comandă.</p>
+                            <a class="btn" href="index.html">Descoperă colecția</a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = orders.map(order => {
+                    const items = (order.items || []).map(item => `
+                        <div class="order-item">
+                            <span>${escapeHTML(item.product_name)} × ${Number(item.quantity)}</span>
+                            <span>${formatMoney(Number(item.unit_price) * Number(item.quantity))}</span>
+                        </div>
+                    `).join("");
+
+                    return `
+                        <section class="order-card">
+                            <div class="order-header">
+                                <div>
+                                    <strong>Comanda ${escapeHTML(order.order_number)}</strong>
+                                    <p>${escapeHTML(order.created_at || "")}</p>
+                                </div>
+                                <span class="badge ${statusClass(order.status)}">${escapeHTML(order.status)}</span>
+                            </div>
+
+                            <div class="order-items">${items}</div>
+
+                            <div class="order-total">
+                                <span>Total</span>
+                                <span>${formatMoney(order.total)}</span>
+                            </div>
+                        </section>
+                    `;
+                }).join("");
+
+            } catch (error) {
+                console.error(error);
+                container.innerHTML = `
+                    <div class="message">
+                        <p>Comenzile nu au putut fi încărcate.</p>
+                        <button type="button" class="btn" id="retry">Încearcă din nou</button>
+                    </div>
+                `;
+                document.getElementById("retry").addEventListener("click", () => {
+                    container.textContent = "Se încarcă comenzile...";
+                    loadOrders();
+                });
+            }
+        }
+
+        loadOrders();
+    </script>
+
+    <footer>
+        <a href="/" class="logo">SOLE<span>VIBE.</span></a>
+        <p>© 2026 SoleVibe. Toate drepturile rezervate.</p>
+        <div class="footer-links">
+            <a href="/terms.html">Termeni și condiții</a>
+            <a href="/privacy.html">Politica de confidențialitate</a>
+            <a href="/cookies.html">Politica de cookies</a>
+            <a href="/returns.html">Politica de retur</a>
+            <a href="/contact.html">Contact</a>
+        </div>
+        <div class="footer-links footer-consumer">
+            <a href="https://anpc.ro/" target="_blank" rel="noopener noreferrer">ANPC</a>
+            <a href="https://anpc.ro/ce-este-sal/" target="_blank" rel="noopener noreferrer">SAL – Soluționarea alternativă a litigiilor</a>
+            <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener noreferrer">SOL – Soluționarea online a litigiilor</a>
+        </div>
+    </footer>
+    <script src="/site.js"></script>
+</body>
+</html>

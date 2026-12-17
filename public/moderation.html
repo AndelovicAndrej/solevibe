@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moderare recenzii | SoleVibe</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <a href="/" class="logo">SOLE<span>VIBE.</span></a>
+        <nav aria-label="Navigare administrare">
+            <a href="/">Magazin</a>
+            <a href="/products.html">Produse</a>
+            <a href="/admin.html">Comenzi</a>
+            <a href="/moderation.html">Recenzii</a>
+        </nav>
+    </header>
+
+    <main class="mod-wrap">
+        <p class="tag">ADMINISTRARE</p>
+        <h1>Moderare recenzii</h1>
+        <p>Recenziile clienților apar pe site doar după ce le aprobi.</p>
+
+        <div class="mod-filters" id="filters"></div>
+        <p id="message" role="status">Se încarcă recenziile...</p>
+        <div id="list"></div>
+    </main>
+
+    <script>
+        const FILTERS = [
+            ["pending", "În așteptare"],
+            ["approved", "Aprobate"],
+            ["rejected", "Respinse"],
+            ["", "Toate"]
+        ];
+        const LABELS = { pending: "În așteptare", approved: "Aprobată", rejected: "Respinsă" };
+
+        let current = "pending";
+
+        function el(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined) node.textContent = text;
+            return node;
+        }
+
+        async function api(url, options = {}) {
+            const response = await fetch(url, {
+                ...options,
+                credentials: "same-origin",
+                headers: options.body ? { "Content-Type": "application/json" } : {}
+            });
+
+            if (response.status === 401 || response.status === 403) {
+                throw new Error("Nu ai acces. Autentifică-te cu un cont de administrator.");
+            }
+
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.error || "A apărut o eroare.");
+            return data;
+        }
+
+        function renderFilters() {
+            const box = document.getElementById("filters");
+            box.replaceChildren();
+
+            FILTERS.forEach(([value, label]) => {
+                const b = el("button", "outline-button" + (value === current ? " active" : ""), label);
+                b.type = "button";
+                b.addEventListener("click", () => {
+                    current = value;
+                    renderFilters();
+                    load();
+                });
+                box.appendChild(b);
+            });
+        }
+
+        function stars(n) {
+            return "★".repeat(n) + "☆".repeat(5 - n);
+        }
+
+        async function setStatus(id, status) {
+            try {
+                await api("/api/admin/reviews/" + id, {
+                    method: "PUT",
+                    body: JSON.stringify({ status })
+                });
+                load();
+            } catch (error) {
+                document.getElementById("message").textContent = error.message;
+            }
+        }
+
+        async function remove(id) {
+            if (!confirm("Sigur vrei să ștergi această recenzie?")) return;
+
+            try {
+                await api("/api/admin/reviews/" + id, { method: "DELETE" });
+                load();
+            } catch (error) {
+                document.getElementById("message").textContent = error.message;
+            }
+        }
+
+        async function load() {
+            const message = document.getElementById("message");
+            const list = document.getElementById("list");
+
+            try {
+                const reviews = await api("/api/admin/reviews" + (current ? "?status=" + current : ""));
+
+                list.replaceChildren();
+                message.textContent = reviews.length ? "" : "Nu există recenzii în această categorie.";
+
+                reviews.forEach(r => {
+                    const card = el("article", "mod-card");
+
+                    const meta = el("div", "mod-meta");
+                    meta.appendChild(el("span", "stars", stars(r.rating)));
+                    meta.appendChild(el("strong", "", r.product_name));
+                    meta.appendChild(el("span", "", r.author + " (" + r.author_email + ")"));
+                    meta.appendChild(el("span", "", String(r.created_at || "").slice(0, 10)));
+                    meta.appendChild(el("span", "mod-status " + r.status, LABELS[r.status] || r.status));
+                    card.appendChild(meta);
+
+                    card.appendChild(el("p", "review-text", r.comment || "(fără comentariu)"));
+
+                    const actions = el("div", "mod-actions");
+
+                    if (r.status !== "approved") {
+                        const approve = el("button", "main-button", "Aprobă");
+                        approve.type = "button";
+                        approve.addEventListener("click", () => setStatus(r.id, "approved"));
+                        actions.appendChild(approve);
+                    }
+
+                    if (r.status !== "rejected") {
+                        const reject = el("button", "outline-button", "Respinge");
+                        reject.type = "button";
+                        reject.addEventListener("click", () => setStatus(r.id, "rejected"));
+                        actions.appendChild(reject);
+                    }
+
+                    const del = el("button", "outline-button", "Șterge");
+                    del.type = "button";
+                    del.addEventListener("click", () => remove(r.id));
+                    actions.appendChild(del);
+
+                    card.appendChild(actions);
+                    list.appendChild(card);
+                });
+            } catch (error) {
+                list.replaceChildren();
+                message.textContent = error.message;
+            }
+        }
+
+        renderFilters();
+        load();
+    </script>
+</body>
+</html>

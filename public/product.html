@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produs | SoleVibe</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <a href="/" class="logo">SOLE<span>VIBE.</span></a>
+        <nav>
+            <a href="/">Acasă</a>
+            <a href="/#catalog">Produse</a>
+        </nav>
+        <div class="account-actions">
+            <a href="/?cart=1" class="cart-button">Coș (<span id="cartCount">0</span>)</a>
+        </div>
+    </header>
+
+    <main class="product-detail">
+        <a href="/#catalog" class="back-link">← Înapoi la produse</a>
+        <p id="loadingMessage">Se încarcă produsul...</p>
+        <div id="detail" hidden></div>
+
+        <section class="reviews-section" id="reviewsSection" hidden>
+            <h2>Recenzii clienți</h2>
+            <div id="reviewsSummary" class="reviews-summary"></div>
+            <div id="reviewForm"></div>
+            <div id="reviewsList"></div>
+        </section>
+
+        <section class="rec-section" id="alsoBoughtSection" hidden>
+            <h2>Clienții care au cumpărat acest produs au cumpărat și</h2>
+            <div class="rec-grid" id="alsoBoughtGrid"></div>
+        </section>
+
+        <section class="rec-section" id="similarSection" hidden>
+            <h2>Produse similare</h2>
+            <div class="rec-grid" id="similarGrid"></div>
+        </section>
+    </main>
+
+    <footer>
+        <a href="/" class="logo">SOLE<span>VIBE.</span></a>
+        <p>© 2026 SoleVibe. Toate drepturile rezervate.</p>
+        <div class="footer-links">
+            <a href="/terms.html">Termeni și condiții</a>
+            <a href="/privacy.html">Politica de confidențialitate</a>
+            <a href="/cookies.html">Politica de cookies</a>
+            <a href="/returns.html">Politica de retur</a>
+            <a href="/contact.html">Contact</a>
+        </div>
+        <div class="footer-links footer-consumer">
+            <a href="https://anpc.ro/" target="_blank" rel="noopener noreferrer">ANPC</a>
+            <a href="https://anpc.ro/ce-este-sal/" target="_blank" rel="noopener noreferrer">SAL – Soluționarea alternativă a litigiilor</a>
+            <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener noreferrer">SOL – Soluționarea online a litigiilor</a>
+        </div>
+    </footer>
+
+    <script>
+        const CART_KEY = "solevibe-cart";
+
+        function formatPrice(value) {
+            return Number(value).toLocaleString("ro-RO", {
+                style: "currency",
+                currency: "RON"
+            });
+        }
+
+        function readCart() {
+            try {
+                return JSON.parse(localStorage.getItem(CART_KEY) || "{}");
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function updateCartCount() {
+            const cart = readCart();
+            const count = Object.values(cart)
+                .reduce((sum, qty) => sum + Number(qty || 0), 0);
+            document.getElementById("cartCount").textContent = count;
+        }
+
+        function el(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined) node.textContent = text;
+            return node;
+        }
+
+        function renderProduct(product) {
+            document.title = product.name + " | SoleVibe";
+
+            const grid = el("div", "detail-grid");
+
+            const imageBox = el("div", "detail-image");
+            if (product.image) {
+                const img = document.createElement("img");
+                img.src = product.image;
+                img.alt = product.name;
+                img.onerror = () => {
+                    img.replaceWith(el("span", "product-placeholder", "S/V"));
+                };
+                imageBox.appendChild(img);
+            } else {
+                imageBox.appendChild(el("span", "product-placeholder", "S/V"));
+            }
+
+            const info = el("div", "detail-info");
+            info.appendChild(el("span", "product-category", product.category));
+            info.appendChild(el("h1", "", product.name));
+
+            if (product.review_count) {
+                const rl = el("p", "rating-line");
+                rl.appendChild(el("span", "stars", starsText(product.rating_average)));
+                rl.appendChild(el("span", "rating-count",
+                    " " + product.rating_average + " (" + product.review_count + ")"));
+                info.appendChild(rl);
+            }
+
+            const price = el("p", "product-price");
+            const now = el("span", product.on_sale ? "price-now sale" : "price-now",
+                formatPrice(product.on_sale ? product.current_price : product.price));
+            price.appendChild(now);
+
+            if (product.on_sale) {
+                price.appendChild(el("s", "price-old", formatPrice(product.old_price)));
+                price.appendChild(el("span", "discount-badge", "-" + product.discount_percent + "%"));
+            }
+            info.appendChild(price);
+
+            if (product.on_sale) {
+                info.appendChild(el("p", "sale-note",
+                    "Prețul anterior: cel mai mic preț din ultimele 30 de zile."));
+            }
+
+            info.appendChild(el("p", "detail-description", product.description || ""));
+            info.appendChild(el("p", "stock",
+                product.stock > 0 ? "În stoc: " + product.stock : "Stoc epuizat"));
+            info.appendChild(el("p", "stock", "Prețul include TVA."));
+
+            const button = el("button", "add-button", "Adaugă în coș +");
+            button.type = "button";
+            button.disabled = product.stock < 1;
+
+            const message = el("p", "detail-message");
+            message.setAttribute("role", "status");
+
+            button.addEventListener("click", () => {
+                const cart = readCart();
+                const current = Number(cart[product.id] || 0);
+
+                if (current + 1 > product.stock) {
+                    message.textContent = "Nu există suficiente produse în stoc.";
+                    return;
+                }
+
+                cart[product.id] = current + 1;
+
+                try {
+                    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+                } catch (e) {
+                    message.textContent = "Coșul nu a putut fi salvat.";
+                    return;
+                }
+
+                updateCartCount();
+                message.textContent = "";
+                message.append("Produsul a fost adăugat. ");
+                const link = el("a", "", "Vezi coșul →");
+                link.href = "/?cart=1";
+                message.appendChild(link);
+            });
+
+            info.append(button, message);
+            grid.append(imageBox, info);
+
+            const detail = document.getElementById("detail");
+            detail.replaceChildren(grid);
+            detail.hidden = false;
+        }
+
+        function starsText(n) {
+            const r = Math.round(Number(n));
+            return "★".repeat(r) + "☆".repeat(5 - r);
+        }
+
+        async function loadReviews(productId) {
+            const section = document.getElementById("reviewsSection");
+            const summary = document.getElementById("reviewsSummary");
+            const list = document.getElementById("reviewsList");
+
+            try {
+                const response = await fetch("/api/products/" + productId + "/reviews");
+                if (!response.ok) return;
+
+                const data = await response.json();
+                section.hidden = false;
+
+                summary.replaceChildren();
+                if (data.total > 0) {
+                    summary.appendChild(el("span", "stars big", starsText(data.average)));
+                    summary.appendChild(el("span", "rating-count",
+                        data.average + " din 5 · " + data.total +
+                        (data.total === 1 ? " recenzie" : " recenzii")));
+                } else {
+                    summary.appendChild(el("span", "rating-count", "Încă nu există recenzii."));
+                }
+
+                list.replaceChildren();
+                data.reviews.forEach(review => {
+                    const card = el("article", "review-card");
+                    const head = el("div", "review-head");
+                    head.appendChild(el("span", "stars", starsText(review.rating)));
+                    head.appendChild(el("strong", "", review.author));
+                    head.appendChild(el("span", "rating-count",
+                        String(review.created_at || "").slice(0, 10)));
+                    card.appendChild(head);
+
+                    if (review.comment) {
+                        card.appendChild(el("p", "review-text", review.comment));
+                    }
+
+                    list.appendChild(card);
+                });
+            } catch (e) {
+                // sectiunea ramane ascunsa
+            }
+        }
+
+        async function loadReviewForm(productId) {
+            const box = document.getElementById("reviewForm");
+            box.replaceChildren();
+
+            let status;
+            try {
+                const response = await fetch("/api/products/" + productId + "/review-status");
+                if (!response.ok) return;
+                status = await response.json();
+            } catch (e) {
+                return;
+            }
+
+            const note = (text, withLink) => {
+                const p = el("p", "review-note", text);
+                if (withLink) {
+                    const a = el("a", "", "Autentifică-te");
+                    a.href = "/?login=1";
+                    p.prepend(a, " ");
+                }
+                box.appendChild(p);
+            };
+
+            if (!status.canReview) {
+                if (status.reason === "login") {
+                    note("pentru a lăsa o recenzie (disponibilă după ce primești produsul).", true);
+                } else if (status.reason === "not_purchased") {
+                    note("Poți lăsa o recenzie doar după ce ai primit acest produs într-o comandă livrată.");
+                } else if (status.reason === "already") {
+                    note(status.reviewStatus === "approved"
+                        ? "Ai trimis deja o recenzie pentru acest produs. Mulțumim!"
+                        : status.reviewStatus === "rejected"
+                            ? "Recenzia ta nu a fost aprobată de administrator."
+                            : "Recenzia ta așteaptă aprobarea administratorului.");
+                }
+                return;
+            }
+
+            let rating = 0;
+            const form = el("div", "review-form");
+            form.appendChild(el("h3", "", "Lasă o recenzie"));
+
+            const starRow = el("div", "star-input");
+            starRow.setAttribute("role", "radiogroup");
+            starRow.setAttribute("aria-label", "Rating");
+            const starButtons = [];
+
+            for (let i = 1; i <= 5; i++) {
+                const b = el("button", "star-btn", "☆");
+                b.type = "button";
+                b.setAttribute("aria-label", i + (i === 1 ? " stea" : " stele"));
+                b.addEventListener("click", () => {
+                    rating = i;
+                    starButtons.forEach((btn, idx) => {
+                        btn.textContent = idx < rating ? "★" : "☆";
+                        btn.classList.toggle("on", idx < rating);
+                    });
+                });
+                starButtons.push(b);
+                starRow.appendChild(b);
+            }
+
+            const textarea = document.createElement("textarea");
+            textarea.maxLength = 1000;
+            textarea.rows = 4;
+            textarea.placeholder = "Spune-ne părerea ta despre produs (opțional)";
+            textarea.setAttribute("aria-label", "Comentariu");
+
+            const submit = el("button", "main-button", "Trimite recenzia");
+            submit.type = "button";
+
+            const msg = el("p", "detail-message");
+            msg.setAttribute("role", "status");
+
+            submit.addEventListener("click", async () => {
+                if (rating < 1) {
+                    msg.textContent = "Alege un rating între 1 și 5 stele.";
+                    return;
+                }
+
+                submit.disabled = true;
+                try {
+                    const response = await fetch("/api/products/" + productId + "/reviews", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ rating, comment: textarea.value })
+                    });
+                    const data = await response.json().catch(() => ({}));
+
+                    if (!response.ok) {
+                        msg.textContent = data.error || "Recenzia nu a putut fi trimisă.";
+                        submit.disabled = false;
+                        return;
+                    }
+
+                    box.replaceChildren(el("p", "review-note", data.message));
+                } catch (e) {
+                    msg.textContent = "Recenzia nu a putut fi trimisă.";
+                    submit.disabled = false;
+                }
+            });
+
+            form.append(starRow, textarea, submit, msg);
+            box.appendChild(form);
+        }
+
+        function recCard(product) {
+            const card = el("a", "rec-card");
+            card.href = "/product.html?id=" + product.id;
+
+            const imageBox = el("div", "rec-image");
+            if (product.image) {
+                const img = document.createElement("img");
+                img.src = product.image;
+                img.alt = product.name;
+                img.loading = "lazy";
+                img.onerror = () => img.replaceWith(el("span", "product-placeholder", "S/V"));
+                imageBox.appendChild(img);
+            } else {
+                imageBox.appendChild(el("span", "product-placeholder", "S/V"));
+            }
+
+            const body = el("div", "rec-body");
+            body.appendChild(el("strong", "", product.name));
+
+            if (product.review_count) {
+                const r = el("span", "rating-line");
+                r.appendChild(el("span", "stars", starsText(product.rating_average)));
+                r.appendChild(el("span", "rating-count",
+                    " " + product.rating_average + " (" + product.review_count + ")"));
+                body.appendChild(r);
+            }
+
+            const price = el("span", "product-price");
+            price.appendChild(el("span", product.on_sale ? "price-now sale" : "price-now",
+                formatPrice(product.on_sale ? product.current_price : product.price)));
+            if (product.on_sale) {
+                price.appendChild(el("s", "price-old", formatPrice(product.old_price)));
+                price.appendChild(el("span", "discount-badge", "-" + product.discount_percent + "%"));
+            }
+            body.appendChild(price);
+
+            card.append(imageBox, body);
+            return card;
+        }
+
+        async function loadRecommendations(productId) {
+            try {
+                const response = await fetch("/api/products/" + productId + "/recommendations");
+                if (!response.ok) return;
+
+                const data = await response.json();
+
+                [["alsoBoughtSection", "alsoBoughtGrid", data.alsoBought],
+                 ["similarSection", "similarGrid", data.similar]].forEach(([sec, grid, items]) => {
+                    if (!items || items.length === 0) return;
+                    document.getElementById(grid).replaceChildren(...items.map(recCard));
+                    document.getElementById(sec).hidden = false;
+                });
+            } catch (e) {
+                // fara recomandari
+            }
+        }
+
+        async function init() {
+            updateCartCount();
+
+            const loading = document.getElementById("loadingMessage");
+            const id = Number(new URLSearchParams(location.search).get("id"));
+
+            if (!Number.isSafeInteger(id) || id <= 0) {
+                loading.textContent = "Produsul nu a fost găsit.";
+                return;
+            }
+
+            try {
+                const response = await fetch("/api/products/" + id);
+
+                if (!response.ok) {
+                    loading.textContent = "Produsul nu a fost găsit.";
+                    return;
+                }
+
+                renderProduct(await response.json());
+                loading.hidden = true;
+
+                loadReviews(id);
+                loadReviewForm(id);
+                loadRecommendations(id);
+            } catch (e) {
+                loading.textContent = "Produsul nu a putut fi încărcat.";
+            }
+        }
+
+        init();
+    </script>
+    <script src="/site.js"></script>
+</body>
+</html>

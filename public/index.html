@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoleVibe | Magazin de încălțăminte sport</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <a href="/" class="logo">SOLE<span>VIBE.</span></a>
+
+        <nav>
+            <a href="#home">Acasă</a>
+            <a href="#catalog">Produse</a>
+            <a href="#about">Despre noi</a>
+        </nav>
+
+        <div class="account-actions">
+    <button id="accountButton" class="outline-button">
+        Contul meu
+    </button>
+
+    <button id="logoutButton" class="outline-button" hidden>
+        Deconectare
+    </button>
+
+    <button id="cartButton" class="cart-button">
+        Coș (<span id="cartCount">0</span>)
+    </button>
+</div>
+</header>
+
+    <main>
+        <section class="hero" id="home">
+            <div class="hero-content">
+                <p class="tag">COLECȚIA NOUĂ · 2026</p>
+                <h1>Găsește-ți<br><span>următorul pas.</span></h1>
+                <p>
+                    Descoperă încălțăminte care îmbină confortul,
+                    spiritul sportiv și stilul modern.
+                </p>
+                <a href="#catalog" class="main-button">
+                    Descoperă colecția →
+                </a>
+            </div>
+
+            <div class="hero-visual">
+                <div class="hero-circle"></div>
+                <div class="hero-text">MOVE<br>YOUR WAY</div>
+                <div class="hero-label">S/V — 001</div>
+            </div>
+        </section>
+
+        <section class="catalog section" id="catalog">
+            <p class="tag">COLECȚIA NOASTRĂ</p>
+            <h2>Găsește modelul potrivit.</h2>
+            <p class="section-description">
+                De la încălțăminte casual la modele pentru antrenament.
+            </p>
+
+            <div class="filters">
+                <input
+                    type="search"
+                    id="search"
+                    placeholder="Caută un produs..."
+                    aria-label="Caută un produs"
+                >
+
+                <select id="category" aria-label="Filtrează după categorie">
+                    <option value="">Toate categoriile</option>
+                </select>
+
+                <input
+                    type="number"
+                    id="minPrice"
+                    min="0"
+                    step="0.01"
+                    placeholder="Preț minim (RON)"
+                    aria-label="Preț minim"
+                >
+
+                <input
+                    type="number"
+                    id="maxPrice"
+                    min="0"
+                    step="0.01"
+                    placeholder="Preț maxim (RON)"
+                    aria-label="Preț maxim"
+                >
+
+                <select id="sort" aria-label="Sortează produsele">
+                    <option value="newest">Cele mai noi</option>
+                    <option value="price_asc">Preț crescător</option>
+                    <option value="price_desc">Preț descrescător</option>
+                </select>
+            </div>
+
+            <p id="resultCount" class="result-count"></p>
+            <div id="products" class="product-grid">
+                <p>Se încarcă produsele...</p>
+            </div>
+        </section>
+
+        <section class="about section" id="about">
+            <p class="tag">POVESTEA NOASTRĂ</p>
+            <h2>Fiecare pas îți aparține.</h2>
+            <p>
+                SoleVibe este un brand fictiv creat pentru un proiect
+                de comerț electronic. Descoperă modelul potrivit
+                stilului tău de viață.
+            </p>
+        </section>
+    </main>
+
+    <footer>
+        <a href="/" class="logo">SOLE<span>VIBE.</span></a>
+        <p>© 2026 SoleVibe. Toate drepturile rezervate.</p>
+        <div class="footer-links">
+            <a href="/terms.html">Termeni și condiții</a>
+            <a href="/privacy.html">Politica de confidențialitate</a>
+            <a href="/cookies.html">Politica de cookies</a>
+            <a href="/returns.html">Politica de retur</a>
+            <a href="/contact.html">Contact</a>
+        </div>
+        <div class="footer-links footer-consumer">
+            <a href="https://anpc.ro/" target="_blank" rel="noopener noreferrer">ANPC</a>
+            <a href="https://anpc.ro/ce-este-sal/" target="_blank" rel="noopener noreferrer">SAL – Soluționarea alternativă a litigiilor</a>
+            <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener noreferrer">SOL – Soluționarea online a litigiilor</a>
+        </div>
+    </footer>
+
+    <dialog id="cartDialog">
+        <div class="cart-heading">
+            <h2>Coșul tău</h2>
+            <button id="closeCart" class="close-button"
+                    aria-label="Închide coșul">✕</button>
+        </div>
+
+        <div id="cartItems"></div>
+
+        <div class="cart-total">
+            Total: <strong id="cartTotal">0,00 RON</strong>
+        </div>
+
+        <button id="checkoutButton" class="main-button">
+            Finalizează comanda →
+        </button>
+
+        <p class="cart-note">
+            În curând vei putea finaliza comanda și introduce
+            datele de livrare.
+        </p>
+    </dialog>
+
+    <dialog id="checkoutDialog">
+    <div class="cart-heading">
+        <h2>Finalizarea comenzii</h2>
+
+        <button id="closeCheckout" class="close-button"
+                type="button">✕</button>
+    </div>
+
+    <form id="checkoutForm" class="auth-form">
+
+        <label for="customerName">Nume complet</label>
+        <input id="customerName" name="name"
+               type="text" minlength="2" maxlength="80"
+               autocomplete="name" required>
+
+        <label for="customerEmail">Adresă de e-mail</label>
+        <input id="customerEmail" name="email"
+               type="email" autocomplete="email" required>
+
+        <label for="customerPhone">Număr de telefon</label>
+        <input id="customerPhone" name="phone"
+               type="tel" autocomplete="tel" required>
+
+        <label for="customerAddress">Adresă de livrare</label>
+        <textarea id="customerAddress" name="address"
+                  rows="3" maxlength="250"
+                  autocomplete="street-address" required></textarea>
+
+        <label for="shippingMethod">Metoda de livrare</label>
+        <select id="shippingMethod" name="shippingMethod" required>
+            <option value="curier">Livrare prin curier - 15 RON</option>
+            <option value="ridicare">Ridicare personală - Gratuit</option>
+        </select>
+
+        <label for="paymentMethod">Metoda de plată</label>
+        <select id="paymentMethod" name="paymentMethod" required>
+            <option value="ramburs">Plată ramburs la livrare</option>
+        </select>
+
+        <div class="cart-total">
+            <strong id="checkoutTotal">Total: 0,00 RON</strong>
+        </div>
+
+        <button type="submit" class="main-button">
+            Confirmă comanda
+        </button>
+
+        <p id="checkoutStatus" role="status"
+           aria-live="polite"></p>
+    </form>
+</dialog>
+
+<dialog id="successDialog">
+    <div class="success-content">
+        <h2>Comandă plasată cu succes!</h2>
+
+        <p>Îți mulțumim pentru comandă!</p>
+
+        <p>Numărul comenzii:</p>
+        <h2 id="successOrderNumber"></h2>
+
+        <p id="successOrderTotal"></p>
+
+        <button id="finishOrder" class="main-button">
+            Continuă cumpărăturile
+        </button>
+    </div>
+</dialog>
+
+    <dialog id="accountDialog">
+    <div class="cart-heading">
+        <h2 id="accountTitle">Contul meu</h2>
+
+        <button id="closeAccount" class="close-button"
+                aria-label="Închide">✕</button>
+    </div>
+
+    <div id="accountForms">
+        <div class="auth-tabs">
+            <button type="button" id="showLogin" class="auth-tab active">
+                Autentificare
+            </button>
+
+            <button type="button" id="showRegister" class="auth-tab">
+                Înregistrare
+            </button>
+        </div>
+
+        <form id="loginForm" class="auth-form">
+            <label for="loginEmail">Adresă de e-mail</label>
+            <input id="loginEmail" name="email" type="email"
+                   autocomplete="email" required>
+
+            <label for="loginPassword">Parolă</label>
+            <input id="loginPassword" name="password" type="password"
+                   autocomplete="current-password" required>
+
+            <button class="main-button" type="submit">
+                Autentificare
+            </button>
+        </form>
+
+        <form id="registerForm" class="auth-form" hidden>
+            <label for="registerName">Nume complet</label>
+            <input id="registerName" name="name" type="text"
+                   minlength="2" maxlength="80"
+                   autocomplete="name" required>
+
+            <label for="registerEmail">Adresă de e-mail</label>
+            <input id="registerEmail" name="email" type="email"
+                   autocomplete="email" required>
+
+            <label for="registerPassword">Parolă (minimum 8 caractere)</label>
+            <input id="registerPassword" name="password" type="password"
+                   minlength="8" maxlength="72"
+                   autocomplete="new-password" required>
+
+            <button class="main-button" type="submit">
+                Creează cont
+            </button>
+        </form>
+    </div>
+
+    <div id="accountStatus" role="status" aria-live="polite"></div>
+    <div id="accountDetails" hidden></div>
+</dialog>
+
+    <script src="/app.js"></script>
+    <script src="/site.js"></script>
+</body>
+</html>
