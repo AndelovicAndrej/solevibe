@@ -2,7 +2,7 @@
 
 Proiect individual pentru disciplina **Comerț Electronic**. SoleVibe este un brand fictiv; datele firmei din paginile legale sunt fictive.
 
-- **Site publicat (HTTPS):** https://NUME-SITE.onrender.com
+- **Site publicat (HTTPS):** https://solevibe.onrender.com
 - **Cod sursă:** https://github.com/AndelovicAndrej/solevibe
 
 > Site-ul rulează pe planul gratuit Render: după o perioadă de inactivitate prima încărcare poate dura aproximativ un minut.
