@@ -1,242 +1,88 @@
-# SoleVibe -- Magazin Online de Încălțăminte Sport
+# SoleVibe – magazin online de pantofi sport
 
-**Student:** Andrej Popović\
-**Tema proiectului:** Magazin online de încălțăminte sport
+Proiect individual pentru disciplina **Comerț Electronic**. SoleVibe este un brand fictiv; datele firmei din paginile legale sunt fictive.
 
-SoleVibe este o platformă de comerț electronic dedicată comercializării
-încălțămintei sport. Aplicația permite explorarea catalogului, căutarea
-și filtrarea produselor, crearea unui cont, utilizarea coșului de
-cumpărături și plasarea comenzilor. Include, de asemenea,
-funcționalități de administrare, recenzii și recomandări de produse.
+- **Site publicat (HTTPS):** https://NUME-SITE.onrender.com
+- **Cod sursă:** https://github.com/AndelovicAndrej/solevibe
 
-## Prezentarea magazinului
+> Site-ul rulează pe planul gratuit Render: după o perioadă de inactivitate prima încărcare poate dura aproximativ un minut.
 
-SoleVibe urmărește să ofere o experiență de cumpărături online simplă și
-intuitivă. Produsele sunt prezentate într-un catalog organizat pe
-categorii, cu informații precum denumirea, imaginile, prețul și
-disponibilitatea.
+## Tehnologii
 
-## Funcționalitățile aplicației
+- **Backend:** Node.js, Express 5
+- **Bază de date:** SQLite (`better-sqlite3`), interogări parametrizate
+- **Autentificare:** `express-session`, parole hash-uite cu `bcrypt`
+- **Securitate:** `helmet`, cookie de sesiune `HttpOnly` + `Secure`, validare pe server, escapare la afișare
+- **Frontend:** HTML, CSS, JavaScript, design responsive
+- **Hosting:** Render (HTTPS)
 
-### Catalog de produse și navigare
+## Funcționalități
 
--   Pagină principală cu prezentarea magazinului și a produselor.
--   Catalog de produse organizat pe categorii.
--   Pagini individuale pentru produse.
--   Afișarea imaginilor, prețurilor și disponibilității.
--   Căutarea produselor după denumire.
--   Filtrarea după categorie și interval de preț.
--   Sortarea după preț și noutate.
--   Afișarea reducerilor și a prețurilor anterioare.
+### Nivel 1
+- Pagina principală, catalog de 15 produse în 3 categorii, pagină de produs
+- Coș de cumpărături, checkout cu validare, confirmarea comenzii
+- Panou de administrare protejat: adăugare, editare, ștergere produse (imagine, preț, stoc), lista comenzilor
+- Bază de date, design responsive, cod în Git
 
-### Conturi și autentificare
+### Nivel 2
+- Conturi de client (înregistrare, autentificare, deconectare), roluri client / administrator
+- „Comenzile mele” și statusul comenzii (nouă, confirmată, expediată, livrată, anulată)
+- Gestionarea stocului la plasarea comenzii
+- Căutare, filtrare (categorie, interval de preț) și sortare (preț, noutate)
+- Reduceri: preț nou, preț anterior tăiat și procent; prețul anterior este cel mai mic preț din ultimele 30 de zile (regula europeană), calculat pe server
+- Validare pe server, protecție SQL injection și XSS
+- Pagini legale (Termeni și condiții, Confidențialitate/GDPR, Cookies, Retur 14 zile, Contact), banner de cookies (Accept / Refuz), linkuri ANPC, SAL și SOL
+- Site publicat online prin HTTPS
 
--   Înregistrarea conturilor de utilizator.
--   Autentificarea și deconectarea utilizatorilor.
--   Gestionarea sesiunilor.
--   Roluri distincte pentru clienți și administratori.
--   Acces la istoricul comenzilor și la statusul acestora.
+### Nivel 3
 
-### Coș de cumpărături și comenzi
+Toate cerințele din Nivelurile 1 și 2, plus **2 funcționalități avansate**:
 
--   Adăugarea produselor în coș.
--   Păstrarea produselor în coș în timpul navigării.
--   Verificarea disponibilității produselor.
--   Actualizarea stocului după plasarea unei comenzi.
--   Finalizarea comenzilor și validarea datelor introduse.
--   Confirmarea comenzilor.
--   Gestionarea comenzilor prin statusuri precum nouă, confirmată,
-    expediată, livrată sau anulată.
+1. **Recenzii și rating-uri**
+   - Doar clienții autentificați care au primit produsul (comandă cu status „Livrată”) pot lăsa o recenzie, verificat pe server; o singură recenzie per client și produs.
+   - Recenzia are rating de 1–5 stele și un comentariu opțional (maximum 1000 de caractere).
+   - Administratorul moderează recenziile (aprobă / respinge / șterge) din `/moderation.html`.
+   - Pe site apar doar recenziile aprobate, iar media ratingului și numărul de recenzii se văd pe cardul produsului și pe pagina lui.
 
-### A4 -- Recenzii și rating
+2. **Recomandări de produse**
+   - Produse din aceleași comenzi (fără comenzile anulate și fără produsele epuizate), ordonate după frecvență.
+   - „Produse similare”: aceeași categorie, cu prețul cel mai apropiat.
+   - Ambele secțiuni apar pe pagina fiecărui produs.
 
--   Doar clienții care au cumpărat și au primit produsul pot lăsa o
-    recenzie.
--   Recenziile includ un rating între 1 și 5 stele și un comentariu
-    opțional.
--   Administratorul moderează recenziile, aprobându-le sau
-    respingându-le.
--   Un utilizator poate lăsa o singură recenzie pentru fiecare produs.
--   Sunt afișate recenziile aprobate și ratingul produselor.
+## Conturi pentru testare
 
-Exemplu de structură a bazei de date pentru recenzii:
+- **Clienți demo:** `ana.demo@solevibe.example`, (parola: `demo12345`)
+- **Administrator:** contul se creează la pornire din variabilele de mediu `ADMIN_EMAIL` și `ADMIN_PASSWORD` (credențialele se comunică separat)
 
-``` sql
-CREATE TABLE IF NOT EXISTS reviews (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    product_id INTEGER NOT NULL REFERENCES products(id),
-    user_id INTEGER NOT NULL REFERENCES users(id),
-    rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5),
-    comment TEXT,
-    status TEXT NOT NULL DEFAULT 'pending'
-        CHECK(status IN ('pending', 'approved', 'rejected')),
-    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE(product_id, user_id)
-);
-```
+## Rulare locală
 
-### A6 -- Recomandări de produse
-
--   Recomandări de tipul „Clienții care au cumpărat produsul X au mai
-    cumpărat...".
--   Afișarea produselor similare sau relevante pentru produsul
-    vizualizat.
--   Verificarea istoricului comenzilor pentru identificarea produselor
-    cumpărate.
--   Luarea în considerare a comenzilor livrate pentru verificarea
-    achizițiilor.
-
-Exemplu de funcție utilizată pentru verificarea achiziției unui produs:
-
-``` javascript
-function hasPurchased(userId, productId) {
-    return Boolean(db.prepare(`
-        SELECT 1
-        FROM orders o
-        JOIN order_items oi ON oi.order_id = o.id
-        WHERE o.user_id = ?
-          AND oi.product_id = ?
-          AND o.status = 'Livrată'
-        LIMIT 1
-    `).get(userId, productId));
-}
-```
-
-### Panou de administrare
-
--   Acces pentru administratori.
--   Adăugarea, editarea și ștergerea produselor.
--   Gestionarea imaginilor, prețurilor și stocurilor.
--   Vizualizarea și administrarea comenzilor.
--   Actualizarea statusului comenzilor.
--   Moderarea recenziilor: aprobare și respingere.
-
-### Securitate și protecția datelor
-
--   Stocarea parolelor folosind bcrypt.
--   Autentificare bazată pe sesiuni.
--   Protecție împotriva SQL Injection prin interogări parametrizate.
--   Protecție împotriva XSS prin validarea și escaparea datelor.
--   Configurarea headerelor de securitate prin Helmet.
--   Protecția cookie-urilor de sesiune prin HttpOnly și Secure în
-    producție.
--   Content Security Policy și HSTS, conform configurării aplicației.
-
-### Pagini informative
-
--   Termeni și condiții.
--   Politica de confidențialitate și protecția datelor (GDPR).
--   Politica privind cookie-urile.
--   Informații despre dreptul de retur.
--   Pagina de contact.
--   Banner pentru gestionarea cookie-urilor.
--   Linkuri către instituțiile ANPC, SAL și SOL.
-
-## Tehnologii utilizate
-
-**Frontend:** HTML5, CSS3, JavaScript\
-**Backend:** Node.js, Express 5\
-**Bază de date:** SQLite, better-sqlite3\
-**Autentificare și securitate:** express-session, bcrypt, Helmet\
-**Hosting:** Render -- adresa publică va fi completată după finalizarea
-deployment-ului.
-
-## Instalare și rulare locală
-
-1.  Clonează repository-ul:
-
-``` bash
-git clone https://github.com/AndelovicAndrej/solevibe.git
-```
-
-2.  Intră în directorul proiectului:
-
-``` bash
-cd solevibe
-```
-
-3.  Instalează dependențele:
-
-``` bash
+```bash
 npm install
-```
-
-4.  Configurează variabilele de mediu necesare aplicației, conform
-    configurării proiectului.
-
-5.  Pornește aplicația:
-
-``` bash
 npm start
 ```
 
-6.  Deschide aplicația în browser:
+Site-ul rulează pe http://localhost:3000. Cont de administrator local: înregistrează un cont, apoi `node make-admin.js email@exemplu.ro`. Date demonstrative: `npm run seed-demo`.
 
-``` text
-http://localhost:3000
-```
+## Variabile de mediu (producție)
 
-## Conturi demonstrative pentru testare
+| Variabilă | Rol |
+|---|---|
+| `NODE_ENV=production` | activează cookie `Secure`, HSTS și `trust proxy` |
+| `SESSION_SECRET` | secretul sesiunilor (obligatoriu) |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | creează contul de administrator la pornire |
+| `SEED_DEMO=true` | opțional: date demonstrative la pornire |
+| `DB_PATH` | opțional: calea fișierului SQLite |
 
-Următoarele conturi sunt prezentate ca date demonstrative pentru
-testarea aplicației. Adresele de e-mail nu sunt furnizate ca adrese de
-contact.
-
-**Administrator** - Email: `andrejpopovic@gmail.com` - Parolă:
-`andrejpopovic`
-
-**Client** - Email: `ana.demo@solevibe.example` - Parolă: `demo12345`
-
-Aceste date sunt destinate exclusiv testării proiectului. Înainte de
-publicarea repository-ului, verifică dacă aceste parole sunt unice și nu
-sunt utilizate pentru alte conturi sau servicii.
-
-## Plăți online
-
-Plata online cu cardul bancar nu este implementată în versiunea actuală
-a aplicației. Prin urmare, nu există date de card pentru testare.
-
-## Scripturi suplimentare
-
-Dacă scripturile corespunzătoare sunt prezente în repository, acestea
-pot fi utilizate astfel:
-
-``` bash
-node make-admin.js email@exemplu.ro
-npm run seed-demo
-```
+Pe hosting gratuit cu disc temporar, baza de date se recreează la repornire, iar catalogul se importă din `data/products.json`.
 
 ## Structura proiectului
 
--   `index.js` -- serverul Express, API-ul și gestionarea bazei de date.
--   `public/` -- fișierele frontend: HTML, CSS și JavaScript.
--   `data/` -- datele inițiale ale produselor.
--   `seed-demo.js` -- generarea datelor demonstrative.
--   `make-admin.js` -- gestionarea rolului de administrator.
--   `export-products.js` -- exportarea catalogului de produse.
-
-## Declarație privind utilizarea instrumentelor de inteligență artificială
-
-În realizarea proiectului SoleVibe au fost utilizate instrumente de
-inteligență artificială ca suport pentru dezvoltare:
-
--   **Claude AI** -- utilizat pentru generarea și asistarea la
-    implementarea anumitor fragmente de cod, precum și pentru sprijin în
-    proiectarea interfeței grafice și a aspectului vizual al site-ului.
--   **Google Gemini** -- utilizat pentru generarea imaginilor produselor
-    prezentate în magazin.
-
-Instrumentele AI au fost utilizate ca suport în procesul de dezvoltare.
-Codul și elementele generate au fost selectate, adaptate și integrate în
-proiect în funcție de cerințele aplicației.
-
-## Informații suplimentare
-
-SoleVibe este un proiect individual realizat în cadrul disciplinei
-Comerț Electronic. Brandul și datele companiei prezentate în paginile
-juridice sunt fictive și sunt utilizate în scop educațional.
-
-**Repository GitHub:** https://github.com/AndelovicAndrej/solevibe
-
-**Website publicat:** Adresa publică va fi adăugată după finalizarea
-publicării aplicației.
+```
+index.js            server Express, API, baza de date
+seed-demo.js        date demonstrative
+export-products.js  export catalog în data/products.json
+set-images.js       asociere imagini cu produsele
+make-admin.js       promovare utilizator la administrator
+data/products.json  catalogul inițial
+public/             pagini HTML, CSS, JS, imagini
+```
